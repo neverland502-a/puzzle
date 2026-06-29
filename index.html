@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puzzle Challenge – English Vocabulary</title>
+  <style>
+    :root {
+      --bg-start: #9cc8ff;
+      --bg-end: #f7fbff;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #2b3340;
+      --accent: #ff8b3d;
+      --accent-2: #4bbf73;
+      --shadow: 0 18px 45px rgba(20, 33, 68, 0.14);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+      color: var(--text);
+    }
+
+    body.category-Transportation {
+      --bg-start: #83ceff;
+      --bg-end: #d8f3ff;
+      background-image: radial-gradient(circle at top right, rgba(255,255,255,.5), transparent 22%), linear-gradient(180deg, #83ceff, #d8f3ff);
+    }
+
+    body.category-Location {
+      --bg-start: #ffe18d;
+      --bg-end: #fff6e3;
+      background-image: radial-gradient(circle at top left, rgba(255,255,255,.7), transparent 26%), linear-gradient(180deg, #ffe18d, #fff6e3);
+    }
+
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-flex;
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(84, 100, 123, 0.12);
+    }
+
+    .button, .button-large {
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .button:hover, .button-large:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(0,0,0,.12);
+    }
+
+    .button-primary {
+      background: linear-gradient(135deg, #ff9d30, #ff5d80);
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(255, 93, 128, 0.28);
+    }
+
+    .button-secondary {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 14px 30px rgba(0,0,0,.08);
+    }
+
+    .button-accent {
+      background: #4bbf73;
+      color: #fff;
+    }
+
+    #statsRow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .board-panel {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.5fr 1fr;
+    }
+
+    .board-section {
+      background: #fff;
+      border-radius: 28px;
+      padding: 18px;
+      min-height: 540px;
+      box-shadow: var(--shadow);
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .target-box {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ffe3d7, #fff3f0);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8);
+      flex: 1;
+    }
+
+    .target-box h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .target-value {
+      font-size: 1.9rem;
+      letter-spacing: 0.03em;
+    }
+
+    .difficulty-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .difficulty-group select {
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.08);
+      font-size: 1rem;
+    }
+
+    #boardGrid {
+      display: grid;
+      gap: 8px;
+      background: #e4f1ff;
+      padding: 14px;
+      border-radius: 22px;
+      min-height: 420px;
+      align-items: stretch;
+      justify-items: stretch;
+    }
+
+    .slot {
+      position: relative;
+      background: rgba(255,255,255,.72);
+      border: 2px dashed rgba(80, 122, 170, .35);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.16s ease;
+    }
+
+    .slot.active {
+      background: rgba(255,255,255,.95);
+      transform: translateY(-1px);
+      border-color: rgba(75, 191, 115, .7);
+    }
+
+    .slot.correct {
+      border-color: #4bbf73;
+      background: rgba(75, 191, 115, .16);
+    }
+
+    .pieces-bench {
+      min-height: 300px;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      padding: 12px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #ffffff, #f4fbff);
+      border: 1px dashed rgba(71, 117, 170, .3);
+    }
+
+    .piece {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      box-shadow: 0 12px 24px rgba(16, 45, 96, .12);
+      overflow: hidden;
+      cursor: grab;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      background-color: #e2f0ff;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+    .piece:active {
+      transform: scale(1.03);
+      cursor: grabbing;
+    }
+
+    .piece.dragging {
+      opacity: .6;
+      transform: scale(1.04);
+    }
+
+    .bench-label {
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .info-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff, #f7fbff);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);
+      margin-top: 12px;
+    }
+
+    .info-card p {
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    .overlay, .modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(15, 28, 60, 0.45);
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      border-radius: 30px;
+      background: #fff;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-card h2 {
+      margin-bottom: 14px;
+    }
+
+    .modal-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .modal-meta div {
+      padding: 14px;
+      border-radius: 18px;
+      background: #f8fbff;
+    }
+
+    .stars {
+      display: inline-flex;
+      gap: 6px;
+      font-size: 1.4rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .board-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .board-section {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body class="category-Transportation">
+  <div id="app">
+    <div class="panel" id="startPanel">
+      <div class="top-row">
+        <div>
+          <h1>Puzzle Challenge – English Vocabulary</h1>
+          <p>完成拼圖並學習單字。交通工具與地點詞彙，適合國小 / 國中學生。</p>
+        </div>
+        <button class="button button-large button-primary" id="startGameBtn">Start</button>
+      </div>
+      <div id="instructions">
+        <h3>玩法說明</h3>
+        <p>系統會隨機抽出單字，拼圖打散後拖曳至正確位置。完成後提示單字發音與中文意思。</p>
+        <ul>
+          <li>90秒倒數計時，每題限時完成。</li>
+          <li>使用Hint可自動放一塊拼圖，每次扣20分。</li>
+          <li>分數：完成+100；30秒內+50；15秒內+100。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="gamePanel" class="hidden">
+      <div class="panel top-row" style="align-items:flex-start;">
+        <div>
+          <div class="badge" id="categoryBadge">Transportation</div>
+          <h2 id="stageTitle">Stage 1 • Transportation Vocabulary</h2>
+          <p id="wordProgress">1 / 20 completed</p>
+        </div>
+        <div class="difficulty-group">
+          <label for="difficultySelect">Difficulty:</label>
+          <select id="difficultySelect">
+            <option value="3">Normal 3×3</option>
+            <option value="2">Easy 2×2</option>
+            <option value="4">Hard 4×4</option>
+            <option value="5">Expert 5×5</option>
+          </select>
+          <button class="button button-secondary" id="hintBtn">Hint (-20)</button>
+        </div>
+      </div>
+
+      <div class="panel" id="statsRow">
+        <div class="stat-card">
+          <span id="scoreValue">0</span>
+          Score
+        </div>
+        <div class="stat-card">
+          <span id="timerValue">90</span>
+          Time left (s)
+        </div>
+        <div class="stat-card">
+          <span id="hintCount">0</span>
+          Hints used
+        </div>
+        <div class="stat-card">
+          <span id="accuracyValue">100%</span>
+          Accuracy
+        </div>
+      </div>
+
+      <div class="board-panel">
+        <section class="board-section">
+          <div class="board-header">
+            <div class="target-box">
+              <h2>Please complete the puzzle</h2>
+              <div class="target-value" id="targetWord">bike</div>
+              <p id="targetHint">Use the picture clue and drag pieces to match the word.</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:170px;">
+              <button class="button button-accent" id="restartBtn">Restart</button>
+              <button class="button button-secondary" id="nextBtn">Next</button>
+            </div>
+          </div>
+          <div id="boardGrid"></div>
+        </section>
+
+        <section class="board-section">
+          <div class="bench-label">Puzzle Pieces</div>
+          <div class="pieces-bench" id="piecesBench"></div>
+          <div class="info-card">
+            <h3>Teaching mode</h3>
+            <p><strong>Word:</strong> <span id="previewWord">bike</span></p>
+            <p><strong>Meaning:</strong> <span id="previewMeaning">腳踏車</span></p>
+            <p><strong>Phrase:</strong> <span id="previewPhrase">bike</span></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="messageOverlay" class="overlay hidden">
+    <div class="modal-card" id="messageCard">
+      <h2 id="messageTitle">Correct!</h2>
+      <p id="messageText">Great job. Now learn the vocabulary for 5 seconds before the next word.</p>
+      <div class="modal-meta">
+        <div>
+          <strong>Word</strong>
+          <p id="modalWord" style="font-size:1.4rem; margin:.5rem 0 0;">bike</p>
+        </div>
+        <div>
+          <strong>Meaning</strong>
+          <p id="modalMeaning">腳踏車</p>
+        </div>
+      </div>
+      <div class="stars" id="modalStars">⭐⭐⭐⭐⭐</div>
+      <div style="margin-top:18px;"><button class="button button-primary" id="messageNextBtn">Next</button></div>
+    </div>
+  </div>
+
+  <div id="gameOverOverlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>Game Over</h2>
+      <p>時間到！請再試一次。</p>
+      <button class="button button-primary" id="retryBtn">Retry</button>
+    </div>
+  </div>
+
+  <div id="summaryOverlay" class="overlay hidden">
+    <div class="modal-card">
+      <h2>🎉 Congratulations!</h2>
+      <p>You completed all vocabulary.</p>
+      <div class="modal-meta">
+        <div><strong>Score</strong><span id="summaryScore">0</span></div>
+        <div><strong>Time</strong><span id="summaryTime">0s</span></div>
+        <div><strong>Accuracy</strong><span id="summaryAccuracy">100%</span></div>
+      </div>
+      <div style="margin: 18px 0;" class="stars" id="summaryStars">⭐⭐⭐⭐⭐</div>
+      <div class="modal-meta">
+        <div><strong>Hints</strong><span id="summaryHints">0</span></div>
+        <div><strong>Best Score</strong><span id="bestScoreValue">0</span></div>
+        <div><strong>Best Time</strong><span id="bestTimeValue">0s</span></div>
+      </div>
+      <button class="button button-primary" id="restartCompleteBtn">Restart</button>
+    </div>
+  </div>
+
+  <canvas id="puzzleCanvas" width="720" height="480" class="hidden"></canvas>
+
+  <script>
+    const categories = [
+      {
+        name: 'Transportation',
+        label: 'Transportation Vocabulary',
+        words: [
+          { word: 'bike', meaning: '腳踏車', icon: '🚲' },
+          { word: 'car', meaning: '汽車', icon: '🚗' },
+          { word: 'bus', meaning: '公車', icon: '🚌' },
+          { word: 'train', meaning: '火車', icon: '🚆' },
+          { word: 'plane', meaning: '飛機', icon: '✈️' },
+          { word: 'taxi', meaning: '計程車', icon: '🚕' },
+          { word: 'boat', meaning: '小船', icon: '🚤' },
+          { word: 'motorcycle', meaning: '摩托車', icon: '🏍️' },
+          { word: 'yacht', meaning: '遊艇', icon: '⛵' },
+          { word: 'ferry', meaning: '渡輪', icon: '🛳️' }
+        ]
+      },
+      {
+        name: 'Location',
+        label: 'Location Vocabulary',
+        words: [
+          { word: 'Restaurant', meaning: '餐廳', icon: '🍽️' },
+          { word: 'Hospital', meaning: '醫院', icon: '🏥' },
+          { word: 'Department Store', meaning: '百貨公司', icon: '🏬' },
+          { word: 'Supermarket', meaning: '超級市場', icon: '🛒' },
+          { word: 'Convenience Store', meaning: '便利商店', icon: '🏪' },
+          { word: 'Cram School', meaning: '補習班', icon: '📚' },
+          { word: 'Mountain', meaning: '山', icon: '⛰️' },
+          { word: 'Park', meaning: '公園', icon: '🏞️' },
+          { word: 'KTV', meaning: '卡拉OK', icon: '🎤' },
+          { word: 'Theater', meaning: '電影院', icon: '🎬' }
+        ]
+      }
+    ];
+
+    const state = {
+      categoryIndex: 0,
+      wordIndex: 0,
+      totalWords: 0,
+      completedWords: 0,
+      score: 0,
+      timer: 90,
+      hintsUsed: 0,
+      currentPieces: [],
+      placedCount: 0,
+      difficulty: 3,
+      totalDrops: 0,
+      correctDrops: 0,
+      totalTimeUsed: 0,
+      wordOrder: [],
+      intervalId: null,
+      autoNextId: null
+    };
+
+    const selectors = {
+      startPanel: document.getElementById('startPanel'),
+      gamePanel: document.getElementById('gamePanel'),
+      startGameBtn: document.getElementById('startGameBtn'),
+      difficultySelect: document.getElementById('difficultySelect'),
+      hintBtn: document.getElementById('hintBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      piecesBench: document.getElementById('piecesBench'),
+      boardGrid: document.getElementById('boardGrid'),
+      targetWord: document.getElementById('targetWord'),
+      targetHint: document.getElementById('targetHint'),
+      previewWord: document.getElementById('previewWord'),
+      previewMeaning: document.getElementById('previewMeaning'),
+      previewPhrase: document.getElementById('previewPhrase'),
+      scoreValue: document.getElementById('scoreValue'),
+      timerValue: document.getElementById('timerValue'),
+      hintCount: document.getElementById('hintCount'),
+      accuracyValue: document.getElementById('accuracyValue'),
+      categoryBadge: document.getElementById('categoryBadge'),
+      stageTitle: document.getElementById('stageTitle'),
+      wordProgress: document.getElementById('wordProgress'),
+      messageOverlay: document.getElementById('messageOverlay'),
+      messageTitle: document.getElementById('messageTitle'),
+      messageText: document.getElementById('messageText'),
+      modalWord: document.getElementById('modalWord'),
+      modalMeaning: document.getElementById('modalMeaning'),
+      modalStars: document.getElementById('modalStars'),
+      messageNextBtn: document.getElementById('messageNextBtn'),
+      gameOverOverlay: document.getElementById('gameOverOverlay'),
+      retryBtn: document.getElementById('retryBtn'),
+      summaryOverlay: document.getElementById('summaryOverlay'),
+      summaryScore: document.getElementById('summaryScore'),
+      summaryTime: document.getElementById('summaryTime'),
+      summaryAccuracy: document.getElementById('summaryAccuracy'),
+      summaryStars: document.getElementById('summaryStars'),
+      summaryHints: document.getElementById('summaryHints'),
+      bestScoreValue: document.getElementById('bestScoreValue'),
+      bestTimeValue: document.getElementById('bestTimeValue'),
+      restartCompleteBtn: document.getElementById('restartCompleteBtn'),
+      puzzleCanvas: document.getElementById('puzzleCanvas')
+    };
+
+    function initGame() {
+      state.totalWords = categories.reduce((sum, cat) => sum + cat.words.length, 0);
+      state.wordOrder = categories.map(category => shuffle(category.words.map((word, idx) => ({ ...word, index: idx }))));
+      attachEvents();
+      updateSummaryRecordDisplay();
+      updateStats();
+    }
+
+    function attachEvents() {
+      selectors.startGameBtn.addEventListener('click', startGame);
+      selectors.difficultySelect.addEventListener('change', event => {
+        state.difficulty = Number(event.target.value);
+        if (!selectors.gamePanel.classList.contains('hidden')) {
+          buildCurrentWord();
+        }
+      });
+      selectors.hintBtn.addEventListener('click', useHint);
+      selectors.restartBtn.addEventListener('click', resetGame);
+      selectors.nextBtn.addEventListener('click', nextWord);
+      selectors.messageNextBtn.addEventListener('click', closeMessageAndContinue);
+      selectors.retryBtn.addEventListener('click', resetGame);
+      selectors.restartCompleteBtn.addEventListener('click', resetGame);
+    }
+
+    function startGame() {
+      selectors.startPanel.classList.add('hidden');
+      selectors.gamePanel.classList.remove('hidden');
+      state.categoryIndex = 0;
+      state.wordIndex = 0;
+      state.completedWords = 0;
+      state.score = 0;
+      state.timer = 90;
+      state.hintsUsed = 0;
+      state.totalDrops = 0;
+      state.correctDrops = 0;
+      state.totalTimeUsed = 0;
+      state.difficulty = Number(selectors.difficultySelect.value);
+      updateStageText();
+      buildCurrentWord();
+      startTimer();
+    }
+
+    function resetGame() {
+      clearInterval(state.intervalId);
+      clearTimeout(state.autoNextId);
+      selectors.gameOverOverlay.classList.add('hidden');
+      selectors.summaryOverlay.classList.add('hidden');
+      selectors.messageOverlay.classList.add('hidden');
+      selectors.startPanel.classList.remove('hidden');
+      selectors.gamePanel.classList.add('hidden');
+      state.wordOrder = categories.map(category => shuffle(category.words.map((word, idx) => ({ ...word, index: idx }))));
+      state.totalDrops = 0;
+      state.correctDrops = 0;
+      updateSummaryRecordDisplay();
+      updateStats();
+    }
+
+    function shuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateStageText() {
+      const category = categories[state.categoryIndex];
+      document.body.className = `category-${category.name}`;
+      selectors.categoryBadge.textContent = category.name;
+      selectors.stageTitle.textContent = `Stage ${state.categoryIndex + 1} • ${category.label}`;
+      selectors.wordProgress.textContent = `${state.completedWords + 1} / ${state.totalWords} completed`;
+    }
+
+    function buildCurrentWord() {
+      clearTimeout(state.autoNextId);
+      const category = categories[state.categoryIndex];
+      const wordData = state.wordOrder[state.categoryIndex][state.wordIndex];
+      selectors.targetWord.textContent = wordData.word;
+      selectors.previewWord.textContent = wordData.word;
+      selectors.previewMeaning.textContent = wordData.meaning;
+      selectors.previewPhrase.textContent = wordData.word;
+      selectors.targetHint.textContent = `Topic: ${category.name}`;
+      selectors.wordProgress.textContent = `${state.completedWords + 1} / ${state.totalWords} completed`;
+      state.timer = 90;
+      state.placedCount = 0;
+      state.currentPieces = [];
+      createPuzzleBoard(wordData);
+      updateStats();
+    }
+
+    function createPuzzleBoard(wordData) {
+      selectors.boardGrid.innerHTML = '';
+      selectors.piecesBench.innerHTML = '';
+      const gridSize = state.difficulty;
+      selectors.boardGrid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+      selectors.boardGrid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+      const puzzleWidth = selectors.puzzleCanvas.width;
+      const puzzleHeight = selectors.puzzleCanvas.height;
+      drawPuzzleImage(wordData, puzzleWidth, puzzleHeight);
+      const totalPieces = gridSize * gridSize;
+      const indices = Array.from({ length: totalPieces }, (_, i) => i);
+      const shuffledPieces = shuffle(indices);
+      for (let slotIndex = 0; slotIndex < totalPieces; slotIndex++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.dataset.slotIndex = slotIndex;
+        slot.addEventListener('dragover', event => event.preventDefault());
+        slot.addEventListener('dragenter', () => slot.classList.add('active'));
+        slot.addEventListener('dragleave', () => slot.classList.remove('active'));
+        
+        slot.addEventListener('drop', event => handleDrop(event, slot));
+        selectors.boardGrid.appendChild(slot);
+      }
+
+      shuffledPieces.forEach(pieceIndex => {
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.draggable = true;
+        piece.dataset.pieceIndex = pieceIndex;
+        const row = Math.floor(pieceIndex / gridSize);
+        const col = pieceIndex % gridSize;
+        
+        const pieceWidth = puzzleWidth / gridSize;
+        const pieceHeight = puzzleHeight / gridSize;
+        piece.style.backgroundImage = `url(${selectors.puzzleCanvas.toDataURL()})`;
+        piece.style.backgroundSize = `${puzzleWidth}px ${puzzleHeight}px`;
+        piece.style.backgroundPosition = `-${col * pieceWidth}px -${row * pieceHeight}px`;
+        piece.addEventListener('dragstart', handleDragStart);
+        piece.addEventListener('dragend', handleDragEnd);
+        selectors.piecesBench.appendChild(piece);
+      });
+    }
+
+    function drawPuzzleImage(wordData, width, height) {
+      const ctx = selectors.puzzleCanvas.getContext('2d');
+      ctx.clearRect(0, 0, width, height);
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, '#ffda72');
+      gradient.addColorStop(1, '#ff8f73');
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#ffffffcc';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#2b3340';
+      ctx.font = 'bold 92px Segoe UI Emoji, system-ui';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(wordData.icon, width / 2, height / 2 - 20);
+      ctx.font = 'bold 68px Inter, system-ui';
+      ctx.fillText(wordData.word, width / 2, height - 90);
+      ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(wordData.word, width / 2, height - 90);
+      ctx.fillStyle = 'rgba(43,51,64,.8)';
+      ctx.font = '24px Inter, system-ui';
+      ctx.fillText(wordData.meaning, width / 2, height - 42);
+    }
+
+    function handleDragStart(event) {
+      const piece = event.target;
+      piece.classList.add('dragging');
+      event.dataTransfer.setData('text/plain', piece.dataset.pieceIndex);
+      event.dataTransfer.effectAllowed = 'move';
+      playSound('drag');
+    }
+
+    function handleDragEnd(event) {
+      event.target.classList.remove('dragging');
+      document.querySelectorAll('.slot').forEach(slot => slot.classList.remove('active'));
+    }
+
+    function handleDrop(event, slot) {
+      event.preventDefault();
+      slot.classList.remove('active');
+      const pieceIndex = Number(event.dataTransfer.getData('text/plain'));
+      const piece = document.querySelector(`.piece[data-piece-index='${pieceIndex}']`);
+      if (!piece) return;
+      const currentSlot = piece.parentElement.classList.contains('slot') ? piece.parentElement : null;
+      if (slot.contains(piece)) return;
+      
+      if (slot.children.length > 0) {
+        const existing = slot.firstElementChild;
+        if (currentSlot) {
+          currentSlot.appendChild(existing);
+        } else {
+          selectors.piecesBench.appendChild(existing);
+        }
+      }
+      slot.appendChild(piece);
+      state.totalDrops += 1;
+      if (Number(slot.dataset.slotIndex) === pieceIndex) {
+        state.correctDrops += 1;
+      }
+      updateBoardState();
+      playSound('place');
+    }
+
+    function updateBoardState() {
+      const gridSize = state.difficulty;
+      const slots = Array.from(document.querySelectorAll('.slot'));
+      let correctCount = 0;
+      slots.forEach(slot => {
+        slot.classList.remove('correct');
+        if (slot.firstElementChild) {
+          const pieceIndex = Number(slot.firstElementChild.dataset.pieceIndex);
+          if (pieceIndex === Number(slot.dataset.slotIndex)) {
+            correctCount++;
+            slot.classList.add('correct');
+          }
+        }
+      });
+      state.placedCount = correctCount;
+      if (correctCount === gridSize * gridSize) {
+        completeCurrentWord();
+      }
+    }
+
+    function useHint() {
+      if (state.timer <= 0) return;
+      const slots = Array.from(document.querySelectorAll('.slot'));
+      const incorrectSlots = slots.filter(slot => {
+        const piece = slot.firstElementChild;
+        return !piece || Number(piece.dataset.pieceIndex) !== Number(slot.dataset.slotIndex);
+      });
+      if (!incorrectSlots.length) return;
+      const randomSlot = incorrectSlots[Math.floor(Math.random() * incorrectSlots.length)];
+      const correctIndex = Number(randomSlot.dataset.slotIndex);
+      const pieceToPlace = document.querySelector(`.piece[data-piece-index='${correctIndex}']`);
+      if (!pieceToPlace) return;
+      const sourceSlot = pieceToPlace.parentElement.classList.contains('slot') ? pieceToPlace.parentElement : null;
+      if (randomSlot.firstElementChild && randomSlot.firstElementChild !== pieceToPlace) {
+        const swappedPiece = randomSlot.firstElementChild;
+        if (sourceSlot) {
+          sourceSlot.appendChild(swappedPiece);
+        } else {
+          selectors.piecesBench.appendChild(swappedPiece);
+        }
+      }
+      randomSlot.appendChild(pieceToPlace);
+      state.score = Math.max(0, state.score - 20);
+      state.hintsUsed += 1;
+      updateStats();
+      updateBoardState();
+      playSound('hint');
+    }
+
+    function startTimer() {
+      clearInterval(state.intervalId);
+      state.intervalId = setInterval(() => {
+        state.timer -= 1;
+        if (state.timer < 0) {
+          state.timer = 0;
+        }
+        if (state.timer <= 10 && state.timer > 0) {
+          playSound('countdown');
+        }
+        updateStats();
+        if (state.timer <= 0) {
+          clearInterval(state.intervalId);
+          showGameOver();
+        }
+      }, 1000);
+    }
+
+    function updateStats() {
+      selectors.scoreValue.textContent = state.score;
+      selectors.timerValue.textContent = state.timer;
+      selectors.hintCount.textContent = state.hintsUsed;
+      const accuracy = state.totalDrops ? Math.round((state.correctDrops / state.totalDrops) * 100) : 100;
+      selectors.accuracyValue.textContent = `${accuracy}%`;
+    }
+
+    function completeCurrentWord() {
+      clearInterval(state.intervalId);
+      const elapsed = 90 - state.timer;
+      state.totalTimeUsed += elapsed;
+      let bonus = 0;
+      if (state.timer >= 15) {
+        bonus = state.timer >= 30 ? 50 : 100;
+      } else {
+        bonus = 100;
+      }
+      state.score += 100 + bonus;
+      updateStats();
+      showCompletionMessage(bonus);
+      playSound('success');
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(selectors.targetWord.textContent);
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function showCompletionMessage(bonus) {
+      const category = categories[state.categoryIndex];
+      const wordData = state.wordOrder[state.categoryIndex][state.wordIndex];
+      selectors.modalWord.textContent = wordData.word;
+      selectors.modalMeaning.textContent = wordData.meaning;
+      selectors.messageTitle.textContent = 'Correct!';
+      selectors.messageText.textContent = `完成拼圖！獲得 ${100 + bonus} 分。接著顯示單字說明 5 秒後進入下一題。`;
+      selectors.modalStars.textContent = getStarEmoji(state.timer);
+      selectors.messageOverlay.classList.remove('hidden');
+      state.autoNextId = setTimeout(closeMessageAndContinue, 5000);
+    }
+
+    function getStarEmoji(remainingTime) {
+      if (remainingTime >= 60) return '★★☆☆☆';
+      if (remainingTime >= 45) return '★★★☆☆';
+      if (remainingTime >= 30) return '★★★★☆';
+      return '★★★★★';
+    }
+
+    function closeMessageAndContinue() {
+      selectors.messageOverlay.classList.add('hidden');
+      nextWord();
+    }
+
+    function nextWord() {
+      clearTimeout(state.autoNextId);
+      state.completedWords += 1;
+      if (state.categoryIndex === categories.length - 1 && state.wordIndex === categories[state.categoryIndex].words.length - 1) {
+        showSummary();
+        return;
+      }
+      if (state.wordIndex < categories[state.categoryIndex].words.length - 1) {
+        state.wordIndex += 1;
+      } else {
+        state.categoryIndex += 1;
+        state.wordIndex = 0;
+      }
+      updateStageText();
+      buildCurrentWord();
+      startTimer();
+    }
+
+    function showGameOver() {
+      selectors.gameOverOverlay.classList.remove('hidden');
+      playSound('gameover');
+    }
+
+    function showSummary() {
+      selectors.summaryScore.textContent = state.score;
+      selectors.summaryTime.textContent = `${state.totalTimeUsed}s`;
+      const accuracy = state.totalDrops ? Math.round((state.correctDrops / state.totalDrops) * 100) : 100;
+      selectors.summaryAccuracy.textContent = `${accuracy}%`;
+      selectors.summaryHints.textContent = state.hintsUsed;
+      selectors.summaryStars.textContent = getRatingStars(state.totalTimeUsed / state.completedWords);
+      updateBestRecord(state.score, state.totalTimeUsed, accuracy);
+      selectors.summaryOverlay.classList.remove('hidden');
+    }
+
+    function getRatingStars(avgSeconds) {
+      if (avgSeconds <= 30) return '★★★★★';
+      if (avgSeconds <= 45) return '★★★★☆';
+      if (avgSeconds <= 60) return '★★★☆☆';
+      if (avgSeconds <= 90) return '★★☆☆☆';
+      return '★☆☆☆☆';
+    }
+
+    function updateBestRecord(score, totalTime, accuracy) {
+      const bestScore = Number(localStorage.getItem('puzzleBestScore') || 0);
+      const bestTime = Number(localStorage.getItem('puzzleBestTime') || 0) || Infinity;
+      if (score > bestScore) {
+        localStorage.setItem('puzzleBestScore', score);
+      }
+      if (totalTime < bestTime) {
+        localStorage.setItem('puzzleBestTime', totalTime);
+      }
+      localStorage.setItem('puzzleBestAccuracy', accuracy);
+      updateSummaryRecordDisplay();
+    }
+
+    function updateSummaryRecordDisplay() {
+      const bestScore = localStorage.getItem('puzzleBestScore') || 0;
+      const bestTime = localStorage.getItem('puzzleBestTime') || 0;
+      selectors.bestScoreValue.textContent = bestScore;
+      selectors.bestTimeValue.textContent = bestTime ? `${bestTime}s` : '—';
+    }
+
+    function playSound(type) {
+      const context = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      gain.gain.setValueAtTime(0.12, context.currentTime);
+      if (type === 'drag') {
+        oscillator.frequency.setValueAtTime(420, context.currentTime);
+        oscillator.type = 'triangle';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.05);
+      } else if (type === 'place') {
+        oscillator.frequency.setValueAtTime(560, context.currentTime);
+        oscillator.type = 'sine';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.08);
+      } else if (type === 'success') {
+        oscillator.frequency.setValueAtTime(800, context.currentTime);
+        oscillator.type = 'triangle';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.18);
+      } else if (type === 'countdown') {
+        oscillator.frequency.setValueAtTime(780, context.currentTime);
+        oscillator.type = 'square';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.06);
+      } else if (type === 'hint') {
+        oscillator.frequency.setValueAtTime(610, context.currentTime);
+        oscillator.type = 'square';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.12);
+      } else if (type === 'gameover') {
+        oscillator.frequency.setValueAtTime(190, context.currentTime);
+        oscillator.type = 'sine';
+        oscillator.start();
+        oscillator.stop(context.currentTime + 0.3);
+      }
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
